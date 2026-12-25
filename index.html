@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WordLens · Tweet classification by Arohi Jedhe</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1080px,91%);font:16px/1.5 "Segoe UI",Arial,sans-serif;color:#24243c;background:#f6f5fa}
+header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header,footer{padding:22px 0;border-bottom:1px solid #dddbe6}header strong{font-size:24px;letter-spacing:-1px}i{display:inline-block;width:23px;height:23px;border:6px solid #6244dc;border-radius:50%;position:relative;margin-right:11px}i:after{content:'';position:absolute;width:13px;height:5px;background:#6244dc;transform:rotate(45deg);top:14px;left:10px;border-radius:4px}
+a{color:inherit;font-weight:600;text-decoration:none}a:hover{text-decoration:underline}nav{gap:24px;font-size:14px}h1,h2,p{margin:0}h1{font-size:clamp(39px,6vw,72px);letter-spacing:-.065em;line-height:1.08;margin:12px 0 18px}em{color:#6645d8;font:italic 1em Georgia;letter-spacing:-.06em}h2{font-size:21px;letter-spacing:-.04em}p,small,footer{color:#5f6076}p{max-width:73ch}.intro{padding:48px 0 30px}.tag{font:bold 12px monospace;letter-spacing:1.4px;color:#6244ce}
+.grid{display:grid;grid-template-columns:1.08fr 1fr;gap:18px}section{background:white;border:1px solid #e4e2eb;padding:28px;border-radius:22px}
+textarea{width:100%;resize:vertical;background:#faf9fd;border:1px solid #dcd9e9;border-radius:14px;font:inherit;color:inherit;margin:18px 0 10px;padding:16px;min-height:146px}
+button{font:600 14px "Segoe UI",Arial;cursor:pointer;border:1px solid #dedbea;border-radius:24px;background:white;padding:9px 14px;color:#423563}button:hover{background:#ece7ff}
+#go{background:#6140d5;color:white;width:100%;padding:15px;border:none;border-radius:12px;font-size:16px;margin:22px 0 10px}#go:hover{background:#4a2db1}
+.examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.examples button{font-size:13px}
+.result{background:#23213e;color:white}.result small,.result p{color:#d2cfe5}.result .tag{color:#c0adff}#score{font-size:54px;letter-spacing:-3px}#label{color:#a7efcf;font-weight:600}.bar{background:#45405e;height:9px;border-radius:9px;margin:0 0 12px;position:relative}.bar:after{position:absolute;content:'';left:50%;height:15px;top:-3px;border-left:2px solid white}.bar div{height:100%;background:#a7efcf;border-radius:9px}
+#words{margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}#words span{border-radius:7px;padding:5px 10px;font-size:14px;background:#393653;overflow-wrap:anywhere}.result h2{margin-top:25px}#test{margin:18px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.stats div{background:#f5f3fc;border-radius:13px;padding:15px}.stats b{display:block;font-size:30px;letter-spacing:-1px}summary{cursor:pointer;font-weight:600;margin-top:16px}details p{margin:12px 0}table{border-collapse:collapse;width:100%;max-width:600px}th,td{padding:10px;border-bottom:1px solid #e0deeb;text-align:left}footer{font-size:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}section{padding:19px}.intro{padding:32px 0 20px}nav{gap:12px}table{font-size:13px}}
+</style>
+<header><strong><i></i>WordLens</strong><nav><a href="#test">Results</a><a target="_blank" rel="noopener" href="https://github.com/arohijedhe197/tweet-classification">GitHub ↗</a></nav></header>
+<main><div class="intro"><div class="tag">NLP / TWEET CLASSIFICATION</div><h1>What does the model <em>see?</em></h1>
+<p>Test how a classifier flags possible racist or sexist language. Explore which words influence its decision and where it misses the context.</p></div>
+<div class="grid"><section><div class="row"><h2><label for="tweet">Your tweet</label></h2><small id="count"></small></div>
+<textarea id="tweet" maxlength="280" placeholder="Type a short tweet in English…">A sunny morning with coffee and friends</textarea>
+<small>Try an example</small><div class="examples"><button>Everyday</button><button>Context trap</button><button>Travel</button></div>
+<button id="go">Analyse tweet →</button><small>Runs in your browser. Your text stays on this device.</small></section>
+<section class="result" aria-live="polite"><div class="tag">MODEL SCORE</div>
+<div class="row"><b id="score"></b><span id="label"></span></div><div class="bar"><div id="fill"></div></div>
+<p id="hint"></p><h2>Words behind the score</h2><div id="words"></div><small>↑ Raises the score &nbsp; · &nbsp; ↓ Lowers the score</small></section></div>
+<section id="test"><div class="row"><h2>How did it perform?</h2><small id="samples"></small></div><div class="stats" id="stats"></div>
+<p id="report"></p>
+<details><summary>View confusion matrix and method</summary><table><thead><tr><th>Dataset label</th><th>Unflagged</th><th>Flagged</th></tr></thead><tbody id="matrix"></tbody></table>
+<p>Each row is a dataset label. The columns show the model’s predictions. The test uses a 50% cutoff for every row. The interactive demo withholds a result if no words match the vocabulary.</p>
+<p>After cleaning English text and removing duplicate or conflicting examples, I split the data 80/20 by class. I fitted TF-IDF on the training set and used logistic regression with balanced class weights. Word arrows show the direction of each term’s contribution to the model’s decision.</p>
+<p>Try the context trap. A statement opposing racism can still trigger a flag. The score is not a calibrated probability or a judgment about the author. This demo is unsuitable for automated moderation.</p>
+<a href="https://github.com/dD2405/Twitter_Sentiment_Analysis">Training data ↗</a></details></section></main>
+<footer>Built by Arohi Jedhe <a href="#">Back to top ↑</a></footer>
+<script src="weights.js"></script>
+<script src="predict.js"></script>
+<script>
+const $=id=>document.getElementById(id),pct=x=>(100*x).toFixed(1)+'%';
+const examples=['A sunny morning with coffee and friends','Stop racism and hate','The train arrives in ten minutes'];
+function run(){
+ const r=predict($('tweet').value),flag=r&&r.score>.5,col=flag?'#ffb49c':'#a7efcf';
+ $('count').textContent=$('tweet').value.length+' / 280';
+ $('score').textContent=r?pct(r.score):'—';
+ $('label').textContent=r?(flag?'Review suggested':'Unflagged'):'No match';
+ $('label').style.color=$('fill').style.background=col;
+ $('fill').style.width=r?pct(r.score):'0%';
+ $('hint').textContent=!r?'Add some English words the model recognises.':examples[1]===$('tweet').value?'The message opposes racism. The model misses that context.':'Scores above 50% trigger a flag. Always read the full text before drawing conclusions.';
+ $('words').replaceChildren();
+ if(r)for(const [word,e] of r.effects.slice(0,6)){
+ const item=document.createElement('span');item.textContent=(e>0?'↑ ':'↓ ')+word;item.style.color=e>0?'#ffb49c':'#a7efcf';$('words').append(item)}
+}
+$('tweet').oninput=run;$('go').onclick=()=>{run();document.querySelector('.result').scrollIntoView({block:'nearest'})};
+document.querySelectorAll('.examples button').forEach((b,i)=>b.onclick=()=>{$('tweet').value=examples[i];run()});
+const [[tn,fp],[fn,tp]]=model.matrix,total=tn+fp+fn+tp;
+$('samples').textContent=model.train.toLocaleString('en-US')+' training · '+total.toLocaleString('en-US')+' test tweets';
+$('stats').innerHTML=['Accuracy','Flag precision','Flag recall','Flag F1'].map((name,i)=>'<div><small>'+name+'</small><b>'+pct([(tn+tp)/total,tp/(tp+fp),tp/(tp+fn),2*tp/(2*tp+fn+fp)][i])+'</b></div>').join('');
+$('matrix').innerHTML=model.matrix.map(([a,b],i)=>'<tr><th>'+(i?'Flagged':'Unflagged')+'</th><td>'+a+'</td><td>'+b+'</td></tr>').join('');
+$('report').textContent='The model identified '+tp+' of '+(tp+fn)+' labelled cases. It also raised '+fp+' false alarms. Always predicting the majority class would score '+pct((tn+fp)/total)+' accuracy but miss every flagged case.';
+run();
+</script>
+</html>
